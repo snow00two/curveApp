@@ -8,8 +8,8 @@ let figureSelect ;
 let mRatio ;//ratio m : main parameter
 let nRatio ;//ratio n : secondary parameter
 
-let widthCanvas; // define in setup
-let heightCanvas;// define in setup
+let widthCanvas; //be defined in setup
+let heightCanvas;//be defined in setup
 
 function setup(){
   widthCanvas = windowWidth;
