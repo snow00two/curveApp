@@ -1,9 +1,4 @@
 /* cycloid, epicycloid, hypocycloid  */
-const WIDTH_CANVAS = 720 * 3/2  ; //=1080
-const HEIGHT_CANVAS = 405 * 3/2 ; //=607.5
-const RADIUS_E = 220 ; //
-const RADIUS_C = 105 ;
-
 const SPEED_RATIO = 0.01 ;
 const BASE_LINE_Y = 350 ;
 const BACK_COLOR = [150,180,120] ;
@@ -13,13 +8,18 @@ let figureSelect ;
 let mRatio ;//ratio m : main parameter
 let nRatio ;//ratio n : secondary parameter
 
+let widthCanvas; // define in setup
+let heightCanvas;// define in setup
+
 function setup(){
+  widthCanvas = windowWidth;
+  heightCanvas = windowHeight;
   figureSelect = createSelect() ;
   figureSelect.option( 'cycloid', 'cycloid' ) ;
   figureSelect.option( 'epicycloid', 'epicycloid' ) ;
   figureSelect.option( 'hypocycloid','hypocycloid') ;
   figureSelect.selected('epicycloid') ; 
-  figureSelect.position( WIDTH_CANVAS - 120 , 10 );
+  figureSelect.position( widthCanvas - 120 , 10 );
   figureSelect.changed( resetNum ) ;
 
   mRatio = createSelect() ;//Main parameter
@@ -28,7 +28,7 @@ function setup(){
   mRatio.option('m = 3', 3) ;
   mRatio.option('m = 4', 4) ;
   mRatio.selected(2);
-  mRatio.position( WIDTH_CANVAS - 100, 40) ; 
+  mRatio.position( widthCanvas - 100, 40) ; 
   mRatio.changed( resetNum ) ;
 
   nRatio = createSelect() ;
@@ -37,23 +37,26 @@ function setup(){
   nRatio.option('n = 3', 3) ;
   nRatio.option('n = 4', 4) ;
   nRatio.selected(1) ;
-  nRatio.position(WIDTH_CANVAS - 100, 70) ;
+  nRatio.position(widthCanvas - 100, 70) ;
   nRatio.changed( resetNum ) ;
 
-  createCanvas(WIDTH_CANVAS, HEIGHT_CANVAS) ;
+  createCanvas(widthCanvas, heightCanvas) ;
   background(BACK_COLOR) ;
 }
 
 let i = 0;
 function draw(){
+  let scaleCanvas = min(widthCanvas, heightCanvas);
+  let radiusE = scaleCanvas/3 ; //
+  let radiusC = scaleCanvas/6 ;
   let m = mRatio.value() ;//Here m, n are not treated as numbers
   let n = nRatio.value() ;
   m = float(m); //We need to change m, n into floats here
   n = float(n);
 
   if( figureSelect.value() == 'epicycloid' ){
-    let radiusMain = RADIUS_E * m/( m + 2 * n) ;
-    let radiusCircle = RADIUS_E * n/( m + 2 * n) ;//keep the dimention of figures.
+    let radiusMain = radiusE * m/( m + 2 * n) ;
+    let radiusCircle = radiusE * n/( m + 2 * n) ;//keep the dimention of figures.
 
     let perioD = 1;
     if(m == 1 && n == 2 || m == 3 && n == 2 || m == 2 && n == 4 ) {
@@ -64,7 +67,7 @@ function draw(){
       perioD = 4;
     } 
   
-    translate(WIDTH_CANVAS/2, HEIGHT_CANVAS/2);
+    translate(widthCanvas/2, heightCanvas/2);
     background(BACK_COLOR);
 
     let nameC = '';
@@ -73,7 +76,7 @@ function draw(){
     }
     textSize(20);
     fill(0);
-    text(nameC, WIDTH_CANVAS/2 -100, -HEIGHT_CANVAS/2+120);
+    text(nameC, widthCanvas/2 -100, -heightCanvas/2+120);
 
     fill(200);
     circle(0, 0, 2 * radiusMain);
@@ -112,10 +115,10 @@ function draw(){
     }
   } else if (figureSelect.value() == 'cycloid') {
 
-    let radiusCircle = RADIUS_C /n ;
+    let radiusCircle = radiusC /n ;
 
     background(BACK_COLOR);
-    line(0,BASE_LINE_Y,WIDTH_CANVAS,BASE_LINE_Y) ;
+    line(0,BASE_LINE_Y,widthCanvas,BASE_LINE_Y) ;
   
     let centerX = radiusCircle + i ;
     let centerY = BASE_LINE_Y - radiusCircle ;
@@ -141,7 +144,7 @@ function draw(){
     }
     strokeWeight(1) ;
   
-    if(movingX < WIDTH_CANVAS){
+    if(movingX < widthCanvas){
       i++ ;
     } else{
       i=0 ;
@@ -149,11 +152,11 @@ function draw(){
   } else if (figureSelect.value() == 'hypocycloid') {
     let radiusCircle ; 
     if (n < 2 * m){ //this conditiion is necessary to process properly   
-      radiusCircle = RADIUS_E * n /(2 * m) ;
+      radiusCircle = radiusE * n /(2 * m) ;
     } else { // default mode 
       m = 1 ;
       n = 1 ;
-      radiusCircle = RADIUS_E / 2 ;
+      radiusCircle = radiusE / 2 ;
     }
     let perioD = 1;
     if(m == 3 && n == 4 ) {
@@ -163,9 +166,9 @@ function draw(){
     } 
   
     background(BACK_COLOR) ;   
-    translate(WIDTH_CANVAS/2, HEIGHT_CANVAS/2);
+    translate(widthCanvas/2, heightCanvas/2);
     fill(FILL_COLOR) ; 
-    circle(0, 0, 2 * RADIUS_E) ;
+    circle(0, 0, 2 * radiusE) ;
 
 
     let nameC = '';
@@ -174,11 +177,11 @@ function draw(){
     }
     textSize(20);
     fill(0);
-    text(nameC, WIDTH_CANVAS/2 -100, -HEIGHT_CANVAS/2+120);
+    text(nameC, widthCanvas/2 -100, -heightCanvas/2+120);
 
     let contactAngle = PI + float(i) * SPEED_RATIO ;
-    let centerX = (RADIUS_E - radiusCircle) * cos(contactAngle) ;
-    let centerY = (RADIUS_E - radiusCircle) * sin(contactAngle) ;
+    let centerX = (radiusE - radiusCircle) * cos(contactAngle) ;
+    let centerY = (radiusE - radiusCircle) * sin(contactAngle) ;
     
     fill(BACK_COLOR) ; 
     circle(centerX, centerY, 2 * radiusCircle) ;
@@ -194,8 +197,8 @@ function draw(){
     for(let j=0 ; j < i ; j++ ){ //draw an arc of hypocycloid
       let tmpAngle=  PI + float(j) * SPEED_RATIO ;
       let tmpadvAngle = PI + ( 1 - 2 * m / n ) * float(j) * SPEED_RATIO ;
-      let tmpCenterX =  (RADIUS_E - radiusCircle) * cos(tmpAngle)  ;
-      let tmpCenterY =  (RADIUS_E - radiusCircle) * sin(tmpAngle)  ; 
+      let tmpCenterX =  (radiusE - radiusCircle) * cos(tmpAngle)  ;
+      let tmpCenterY =  (radiusE - radiusCircle) * sin(tmpAngle)  ; 
       let eCycloidX = tmpCenterX + radiusCircle * cos(tmpadvAngle) ;
       let eCycloidY = tmpCenterY + radiusCircle * sin(tmpadvAngle) ;
       strokeWeight(3) ;
